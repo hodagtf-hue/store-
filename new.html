@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> IPHONE STORE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+ background:#090a0d;color:#f5f5f5;
+ font-family:Tahoma,Arial,sans-serif;
+ overflow-x:hidden
+}
+:root{--gold:#d5b978;--silver:#dce0e5;--muted:#9b9da3}
+header{
+ position:sticky;top:0;z-index:20;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:17px 7%;
+ background:rgba(9,10,13,.88);
+ backdrop-filter:blur(16px);
+ border-bottom:1px solid rgba(213,185,120,.3)
+}
+.logo{font-size:20px;font-weight:bold;color:var(--silver);letter-spacing:1px}
+.logo span{color:var(--gold)}
+.menu-btn{
+ background:none;border:1px solid #555;color:white;
+ border-radius:10px;padding:9px 13px;font-size:22px;cursor:pointer
+}
+nav{
+ position:absolute;top:100%;right:0;width:100%;
+ background:#111319;padding:0 7%;
+ max-height:0;overflow:hidden;transition:.4s;
+ border-bottom:1px solid transparent
+}
+nav.open{max-height:350px;padding-top:15px;padding-bottom:15px;border-color:#554629}
+nav a{
+ display:block;color:#eee;text-decoration:none;
+ padding:13px;border-bottom:1px solid #292b30
+}
+nav a:hover{color:var(--gold)}
+.hero{
+ min-height:520px;padding:100px 20px 75px;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ text-align:center;
+ background:radial-gradient(ellipse at center,#34373d 0%,#15171c 42%,#090a0d 78%);
+ position:relative;overflow:hidden
+}
+.hero:before{
+ content:"";position:absolute;width:300px;height:300px;
+ border:1px solid rgba(213,185,120,.15);border-radius:50%;
+ box-shadow:0 0 80px rgba(213,185,120,.08);
+ animation:pulse 5s infinite
+}
+@keyframes pulse{50%{transform:scale(1.2);opacity:.3}}
+.eyebrow{color:var(--gold);letter-spacing:5px;font-size:13px;margin-bottom:20px}
+.hero h1{font-size:clamp(32px,7vw,60px);margin-bottom:18px;position:relative}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#c6c8cd;line-height:2;font-size:17px;margin-bottom:25px}
+.btn{
+ display:inline-block;padding:14px 30px;border-radius:30px;
+ background:linear-gradient(135deg,#e5d4a5,#b28d4a);
+ color:#101010;text-decoration:none;font-weight:bold;
+ transition:.3s;box-shadow:0 8px 30px #0007
+}
+.btn:hover{transform:translateY(-4px);box-shadow:0 10px 35px #d5b97844}
+section{padding:75px 7%;scroll-margin-top:70px}
+.section-title{text-align:center;margin-bottom:38px}
+.section-title small{color:var(--gold);letter-spacing:3px}
+.section-title h2{font-size:30px;margin-top:10px}
+.section-title p{color:var(--muted);margin-top:12px}
+.products{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:22px
+}
+.product{
+ position:relative;text-align:center;padding:25px 18px;
+ border:1px solid #35383f;border-radius:22px;
+ background:linear-gradient(145deg,#1a1d23,#101115);
+ transition:.35s;overflow:hidden
+}
+.product:hover{transform:translateY(-9px);border-color:var(--gold);box-shadow:0 15px 40px #0008}
+.phone{
+ height:170px;display:flex;align-items:center;justify-content:center;
+ font-size:90px;filter:drop-shadow(0 10px 15px #000)
+}
+.product img{width:100%;height:170px;object-fit:contain}
+.product h3{color:var(--silver);margin:17px 0 10px;font-size:19px}
+.product p{color:var(--muted);font-size:13px;line-height:1.8;min-height:35px}
+.price{color:var(--gold);font-size:21px;font-weight:bold;margin:17px 0}
+.offers-box{
+ max-width:850px;margin:auto;text-align:center;
+ border:1px solid #6d5a36;border-radius:22px;padding:35px;
+ background:linear-gradient(135deg,#1d1b17,#101115);
+ color:#e7dfcc;line-height:2
+}
+.price-list{max-width:850px;margin:auto}
+.price-row{
+ display:flex;justify-content:space-between;gap:15px;
+ padding:19px;border-bottom:1px solid #303238;
+ background:#111318
+}
+.price-row span:last-child{color:var(--gold);font-weight:bold}
+.contact{
+ display:flex;justify-content:center;flex-wrap:wrap;gap:14px
+}
+.contact a{
+ padding:14px 22px;border:1px solid #5e543d;
+ color:var(--silver);text-decoration:none;border-radius:30px;
+ transition:.3s
+}
+.contact a:hover{background:var(--gold);color:#111;border-color:var(--gold)}
+footer{
+ text-align:center;padding:30px 15px;
+ border-top:1px solid #333;color:#8d9098;
+ line-height:2
+}
+#status{color:var(--muted);text-align:center;margin-top:15px;font-size:13px}
+@media(max-width:600px){
+ header{padding:15px 5%}
+ section{padding:55px 5%}
+ .hero{min-height:460px}
+ .hero p{font-size:15px}
+ .section-title h2{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo"> <span>IPHONE</span> STORE</div>
+ <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+ <nav id="nav">
+  <a href="#home">الرئيسية</a>
+  <a href="#products">منتجاتنا</a>
+  <a href="#offers">العروض الحصرية</a>
+  <a href="#prices">قائمة الأسعار</a>
+  <a href="#contact">تواصل معنا</a>
+ </nav>
+</header>
+
+<div class="hero" id="home">
+ <div class="eyebrow">WELCOME TO OUR STORE</div>
+ <h1>الفخامة تبدأ من <span>اختيارك</span></h1>
+ <p>اكتشف عالم Apple بأحدث إصدارات iPhone<br>اختار موبايلك واستمتع بتجربة مختلفة</p>
+ <a href="#products" class="btn">اكتشف المنتجات</a>
+</div>
+
+<section id="products">
+ <div class="section-title">
+  <small>OUR COLLECTION</small>
+  <h2>أحدث أجهزة iPhone</h2>
+  <p>اختار جهازك المفضل من مجموعتنا</p>
+ </div>
+ <div class="products" id="productList">
+  <article class="product"><div class="phone">📱</div><h3>iPhone 17 Pro Max</h3><p>تصميم وأداء استثنائي</p><div class="price">السعر عند الطلب</div></article>
+  <article class="product"><div class="phone">📱</div><h3>iPhone 17 Pro</h3><p>قوة وأناقة في جهاز واحد</p><div class="price">السعر عند الطلب</div></article>
+  <article class="product"><div class="phone">📱</div><h3>iPhone 16 Pro Max</h3><p>تجربة تصوير وأداء مميزة</p><div class="price">السعر عند الطلب</div></article>
+ </div>
+ <div id="status"></div>
+</section>
+
+<section id="offers">
+ <div class="section-title">
+  <small>SPECIAL OFFERS</small>
+  <h2>العروض الحصرية</h2>
+ </div>
+ <div class="offers-box" id="offersText">
+  ترقبوا أقوى العروض والخصومات على أجهزة iPhone.
+ </div>
+</section>
+
+<section id="prices">
+ <div class="section-title">
+  <small>PRICE LIST</small>
+  <h2>قائمة الأسعار</h2>
+  <p>الأسعار المعلنة للمنتجات المتاحة</p>
+ </div>
+ <div class="price-list" id="priceList">
+  <div class="price-row"><span>iPhone 17 Pro Max</span><span>عند الطلب</span></div>
+  <div class="price-row"><span>iPhone 17 Pro</span><span>عند الطلب</span></div>
+  <div class="price-row"><span>iPhone 16 Pro Max</span><span>عند الطلب</span></div>
+ </div>
+</section>
+
+<section id="contact">
+ <div class="section-title">
+  <small>CONTACT US</small>
+  <h2>تواصل معنا</h2>
+  <p>تابعنا واعرف كل جديد</p>
+ </div>
+ <div class="contact">
+  <a id="whatsapp" href="#" target="_blank">WhatsApp</a>
+  <a id="tiktok" href="#" target="_blank">TikTok</a>
+  <a id="facebook" href="#" target="_blank">Facebook</a>
+  <a id="instagram" href="#" target="_blank">Instagram</a>
+  <a id="maps" href="#" target="_blank">Google Maps</a>
+ </div>
+</section>
+
+<footer>
+  IPHONE STORE<br>
+ © 2026 All Rights Reserved
+</footer>
+
+<script>
+const SUPABASE_URL="PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const menuBtn=document.getElementById("menuBtn");
+const nav=document.getElementById("nav");
+menuBtn.addEventListener("click",()=>{
+ nav.classList.toggle("open");
+ menuBtn.textContent=nav.classList.contains("open")?"✕":"☰";
+});
+nav.querySelectorAll("a").forEach(a=>{
+ a.addEventListener("click",()=>{
+  nav.classList.remove("open");
+  menuBtn.textContent="☰";
+ });
+});
+
+function setLink(id,url){
+ const el=document.getElementById(id);
+ if(url){el.href=url;el.style.display="inline-block";}
+ else{el.style.display="none";}
+}
+
+function renderProducts(products){
+ const list=document.getElementById("productList");
+ const prices=document.getElementById("priceList");
+ list.innerHTML="";
+ prices.innerHTML="";
+
+ if(!products.length){
+  list.innerHTML='<p style="text-align:center">لا توجد منتجات حالياً</p>';
+  prices.innerHTML='<p style="text-align:center">لا توجد أسعار حالياً</p>';
+  return;
+ }
+
+ products.forEach(p=>{
+  const card=document.createElement("article");
+  card.className="product";
+
+  if(p.image){
+   const img=document.createElement("img");
+   img.src=p.image;
+   img.alt=p.name||"iPhone";
+   img.onerror=()=>{img.style.display="none"};
+   card.appendChild(img);
+  }else{
+   const phone=document.createElement("div");
+   phone.className="phone";
+   phone.textContent="📱";
+   card.appendChild(phone);
+  }
+
+  const name=document.createElement("h3");
+  name.textContent=p.name||"iPhone";
+  const desc=document.createElement("p");
+  desc.textContent=p.description||"";
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent=(p.price??"عند الطلب")+
+   (typeof p.price==="number"?" جنيه":"");
+  card.append(name,desc,price);
+  list.appendChild(card);
+
+  const row=document.createElement("div");
+  row.className="price-row";
+  const n=document.createElement("span");
+  n.textContent=p.name||"iPhone";
+  const v=document.createElement("span");
+  v.textContent=(p.price??"عند الطلب")+
+   (typeof p.price==="number"?" جنيه":"");
+  row.append(n,v);
+  prices.appendChild(row);
+ });
+}
+
+async function loadStore(){
+ if(SUPABASE_URL.includes("PASTE_")||
+    SUPABASE_KEY.includes("PASTE_")){
+  document.getElementById("status").textContent=
+   "عرض تجريبي — سيتم تحميل المنتجات بعد ربط قاعدة البيانات.";
+  return;
+ }
+
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+ try{
+  const {data:products,error}=await db.from("products")
+   .select("id,name,price,description,image")
+   .order("id",{ascending:false});
+  if(error)throw error;
+  renderProducts(products||[]);
+
+  const {data:settings,error:settingsError}=await db
+   .from("store_settings").select("*").eq("id",1).maybeSingle();
+  if(settingsError)throw settingsError;
+
+  if(settings){
+   document.getElementById("offersText").textContent=
+    settings.offers||"تابعونا لمعرفة العروض الجديدة";
+
+   let phone=(settings.whatsapp||"").replace(/\D/g,"");
+   if(phone){
+    if(phone.startsWith("0"))phone="2"+phone;
+    setLink("whatsapp","https://wa.me/"+phone);
+   }else setLink("whatsapp","");
+   setLink("tiktok",settings.tiktok);
+   setLink("facebook",settings.facebook);
+   setLink("instagram",settings.instagram);
+   setLink("maps",settings.maps);
+  }
+  document.getElementById("status").textContent="";
+ }catch(e){
+  console.error(e);
+  document.getElementById("status").textContent=
+   "تعذر تحميل بيانات المتجر. تأكد من إعدادات قاعدة البيانات.";
+ }
+}
+loadStore();
+</script>
+</body>
+</html>
