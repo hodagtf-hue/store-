@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEYAD STORE - ADMIN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Tahoma,Arial}
+header{padding:25px;text-align:center;background:#19150d;border-bottom:1px solid #b99750}
+h1,h2{color:#d9b86c}
+main{max-width:850px;margin:25px auto;padding:15px}
+.box{background:#171717;border:1px solid #554629;border-radius:15px;padding:20px;margin-bottom:20px}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#090909;color:white;border:1px solid #554629;border-radius:9px;font-size:15px}
+textarea{min-height:80px}
+button{border:0;border-radius:9px;padding:12px 17px;margin:5px;cursor:pointer;font-weight:bold;background:#d9b86c;color:#111}
+.delete{background:#a83232;color:white}
+.secondary{background:#444;color:white}
+.item{border:1px solid #554629;border-radius:10px;padding:15px;margin:12px 0}
+.item strong{color:#d9b86c}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ZEYAD STORE</h1>
+<p>لوحة تحكم المتجر</p>
+</header>
+
+<main>
+<div class="box" id="loginBox">
+<h2>تسجيل دخول الأدمن</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<div id="loginMessage"></div>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="box">
+<h2>إضافة منتج جديد</h2>
+<input id="productName" placeholder="اسم الآيفون">
+<input id="productPrice" type="number" placeholder="السعر بالجنيه">
+<textarea id="productDescription" placeholder="وصف المنتج"></textarea>
+<input id="productImage" placeholder="رابط صورة المنتج (اختياري)">
+<button onclick="addProduct()">إضافة المنتج</button>
+</div>
+
+<div class="box">
+<h2>المنتجات الموجودة</h2>
+<div id="productsList">جاري التحميل...</div>
+</div>
+
+<div class="box">
+<h2>العروض وروابط التواصل</h2>
+<textarea id="offers" placeholder="اكتب العروض هنا"></textarea>
+<input id="whatsapp" placeholder="رقم واتساب مع مفتاح الدولة">
+<input id="tiktok" placeholder="رابط TikTok">
+<input id="facebook" placeholder="رابط Facebook">
+<input id="instagram" placeholder="رابط Instagram">
+<input id="maps" placeholder="رابط Google Maps">
+<button onclick="saveSettings()">حفظ التعديلات</button>
+</div>
+
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</div>
+
+<div id="message"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function message(text){
+ document.getElementById("message").textContent=text;
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  document.getElementById("loginMessage").textContent=
+   "تعذر الدخول: "+error.message;
+  return;
+ }
+ await checkSession();
+}
+
+async function checkSession(){
+ const {data:{session}}=await db.auth.getSession();
+ if(session){
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  await loadProducts();
+  await loadSettings();
+ }else{
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+async function addProduct(){
+ const name=document.getElementById("productName").value.trim();
+ const priceValue=document.getElementById("productPrice").value;
+ const price=Number(priceValue);
+ const description=document.getElementById("productDescription").value.trim();
+ const image=document.getElementById("productImage").value.trim();
+
+ if(!name||priceValue===""){
+  message("اكتب اسم المنتج والسعر");
+  return;
+ }
+ const {error}=await db.from("products").insert({
+  name,price,description,image
+ });
+ if(error){message("خطأ: "+error.message);return;}
+
+ ["productName","productPrice","productDescription","productImage"]
+ .forEach(id=>document.getElementById(id).value="");
+ message("تمت إضافة المنتج");
+ await loadProducts();
+}
+
+async function loadProducts(){
+ const {data,error}=await db.from("products")
+  .select("*").order("id",{ascending:false});
+ if(error){message("خطأ في تحميل المنتجات: "+error.message);return;}
+
+ const list=document.getElementById("productsList");
+ list.innerHTML="";
+ if(!data.length){list.textContent="لا توجد منتجات حتى الآن";return;}
+
+ data.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const title=document.createElement("strong");
+  title.textContent=p.name;
+  const price=document.createElement("p");
+  price.textContent="السعر: "+p.price+" جنيه";
+  const edit=document.createElement("button");
+  edit.textContent="تعديل";
+  edit.onclick=()=>editProduct(p);
+  const del=document.createElement("button");
+  del.textContent="حذف";
+  del.className="delete";
+  del.onclick=()=>deleteProduct(p.id);
+  div.append(title,price,edit,del);
+  list.appendChild(div);
+ });
+}
+
+async function editProduct(p){
+ const name=prompt("اسم المنتج:",p.name);
+ if(name===null)return;
+ const price=prompt("السعر:",p.price);
+ if(price===null)return;
+ const description=prompt("الوصف:",p.description||"");
+ if(description===null)return;
+ const image=prompt("رابط الصورة:",p.image||"");
+ if(image===null)return;
+
+ const {error}=await db.from("products").update({
+  name,price:Number(price),description,image
+ }).eq("id",p.id);
+ if(error){message("خطأ: "+error.message);return;}
+ message("تم تعديل المنتج");
+ await loadProducts();
+}
+
+async function deleteProduct(id){
+ if(!confirm("متأكد إنك عايز تحذف المنتج؟"))return;
+ const {error}=await db.from("products").delete().eq("id",id);
+ if(error){message("خطأ: "+error.message);return;}
+ message("تم حذف المنتج");
+ await loadProducts();
+}
+
+async function loadSettings(){
+ const {data,error}=await db.from("store_settings")
+  .select("*").eq("id",1).maybeSingle();
+ if(error){message("خطأ في تحميل الإعدادات: "+error.message);return;}
+ if(!data)return;
+
+ document.getElementById("offers").value=data.offers||"";
+ document.getElementById("whatsapp").value=data.whatsapp||"";
+ document.getElementById("tiktok").value=data.tiktok||"";
+ document.getElementById("facebook").value=data.facebook||"";
+ document.getElementById("instagram").value=data.instagram||"";
+ document.getElementById("maps").value=data.maps||"";
+}
+
+async function saveSettings(){
+ const settings={
+  id:1,
+  offers:document.getElementById("offers").value,
+  whatsapp:document.getElementById("whatsapp").value,
+  tiktok:document.getElementById("tiktok").value,
+  facebook:document.getElementById("facebook").value,
+  instagram:document.getElementById("instagram").value,
+  maps:document.getElementById("maps").value
+ };
+ const {error}=await db.from("store_settings").upsert(settings);
+ if(error){message("خطأ في الحفظ: "+error.message);return;}
+ message("تم حفظ إعدادات المتجر");
+}
+
+db.auth.onAuthStateChange(()=>{
+ setTimeout(checkSession,0);
+});
+checkSession();
+</script>
+</body>
+</html>
