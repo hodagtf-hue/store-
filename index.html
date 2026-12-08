@@ -3,135 +3,172 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> IPHONE STORE</title>
+<title>IMAC STORE 🍎</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{
- background:#090a0d;color:#f5f5f5;
- font-family:Tahoma,Arial,sans-serif;
- overflow-x:hidden
+:root{
+ --gold:#d8b66a;--gold-light:#f7e4a8;--gold-dark:#8d6a2c;
+ --silver:#f4f0e7;--muted:#aaa39a;--bg:#070707;
+ --panel:#11100e;--line:rgba(216,182,106,.25)
 }
-:root{--gold:#d5b978;--silver:#dce0e5;--muted:#9b9da3}
+body{
+ background:var(--bg);color:var(--silver);
+ font-family:Tahoma,Arial,sans-serif;overflow-x:hidden
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50% -15%,rgba(184,139,55,.16),transparent 55%),
+            radial-gradient(ellipse at 100% 55%,rgba(184,139,55,.06),transparent 35%)
+}
 header{
  position:sticky;top:0;z-index:20;
  display:flex;align-items:center;justify-content:space-between;
- padding:17px 7%;
- background:rgba(9,10,13,.88);
- backdrop-filter:blur(16px);
- border-bottom:1px solid rgba(213,185,120,.3)
+ padding:17px 7%;background:rgba(5,5,5,.88);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border-bottom:1px solid var(--line)
 }
-.logo{font-size:20px;font-weight:bold;color:var(--silver);letter-spacing:1px}
-.logo span{color:var(--gold)}
+.logo{font-size:21px;font-weight:900;color:var(--gold-light);letter-spacing:1px;text-shadow:0 0 18px #d8b66a44}
+.logo span{color:#fff}
 .menu-btn{
- background:none;border:1px solid #555;color:white;
- border-radius:10px;padding:9px 13px;font-size:22px;cursor:pointer
+ background:linear-gradient(145deg,#191713,#090909);
+ border:1px solid var(--gold-dark);color:var(--gold-light);
+ border-radius:12px;padding:9px 13px;font-size:22px;cursor:pointer
 }
 nav{
- position:absolute;top:100%;right:0;width:100%;
- background:#111319;padding:0 7%;
- max-height:0;overflow:hidden;transition:.4s;
+ position:absolute;top:100%;right:0;width:100%;background:rgba(12,11,9,.97);
+ backdrop-filter:blur(18px);padding:0 7%;max-height:0;overflow:hidden;transition:.4s;
  border-bottom:1px solid transparent
 }
-nav.open{max-height:350px;padding-top:15px;padding-bottom:15px;border-color:#554629}
+nav.open{max-height:350px;padding-top:15px;padding-bottom:15px;border-color:var(--gold-dark)}
 nav a{
- display:block;color:#eee;text-decoration:none;
- padding:13px;border-bottom:1px solid #292b30
+ display:block;color:#eee;text-decoration:none;padding:13px;
+ border-bottom:1px solid #29251d;transition:.25s
 }
-nav a:hover{color:var(--gold)}
+nav a:hover{color:var(--gold-light);padding-right:20px}
 .hero{
- min-height:520px;padding:100px 20px 75px;
+ min-height:570px;padding:100px 20px 85px;
  display:flex;flex-direction:column;justify-content:center;align-items:center;
- text-align:center;
- background:radial-gradient(ellipse at center,#34373d 0%,#15171c 42%,#090a0d 78%);
- position:relative;overflow:hidden
+ text-align:center;position:relative;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse at center,rgba(111,83,34,.25) 0%,#17130d 32%,#090909 75%)
 }
-.hero:before{
- content:"";position:absolute;width:300px;height:300px;
- border:1px solid rgba(213,185,120,.15);border-radius:50%;
- box-shadow:0 0 80px rgba(213,185,120,.08);
- animation:pulse 5s infinite
+.hero:before,.hero:after{
+ content:"";position:absolute;border:1px solid rgba(216,182,106,.2);
+ border-radius:50%;pointer-events:none;z-index:-1
 }
-@keyframes pulse{50%{transform:scale(1.2);opacity:.3}}
-.eyebrow{color:var(--gold);letter-spacing:5px;font-size:13px;margin-bottom:20px}
-.hero h1{font-size:clamp(32px,7vw,60px);margin-bottom:18px;position:relative}
-.hero h1 span{color:var(--gold)}
-.hero p{color:#c6c8cd;line-height:2;font-size:17px;margin-bottom:25px}
+.hero:before{width:360px;height:360px;box-shadow:0 0 90px #d8b66a12;animation:orbit 12s linear infinite}
+.hero:after{width:480px;height:480px;border-color:rgba(216,182,106,.09);animation:orbit 18s linear infinite reverse}
+@keyframes orbit{to{transform:rotate(360deg) scale(1.08)}}
+.eyebrow{
+ color:var(--gold-light);letter-spacing:4px;font-size:13px;margin-bottom:19px;
+ text-shadow:0 0 16px #d8b66a88;animation:fadeUp .9s both
+}
+.hero h1{
+ font-size:clamp(29px,6.5vw,58px);line-height:1.35;margin-bottom:13px;
+ position:relative;color:#fff;text-shadow:0 5px 30px #000;
+ animation:fadeUp 1s .12s both
+}
+.hero h1 span{
+ background:linear-gradient(110deg,#9a7435,#fff0b8,#c49a4b,#fff0b8);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ background-size:220% auto;animation:goldFlow 5s linear infinite
+}
+.hero .welcome-ar{
+ color:#e8dfcc;font-size:clamp(15px,2.5vw,19px);line-height:2;
+ margin-bottom:28px;animation:fadeUp 1s .24s both
+}
+.hero .subline{color:#b8b0a2;font-size:14px;line-height:2;margin-bottom:28px;animation:fadeUp 1s .34s both}
+@keyframes goldFlow{to{background-position:220% center}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 .btn{
- display:inline-block;padding:14px 30px;border-radius:30px;
- background:linear-gradient(135deg,#e5d4a5,#b28d4a);
- color:#101010;text-decoration:none;font-weight:bold;
- transition:.3s;box-shadow:0 8px 30px #0007
+ display:inline-block;padding:14px 31px;border-radius:30px;
+ background:linear-gradient(115deg,#9a7435,#f6e2a5,#bd954b,#f6e2a5);
+ background-size:220% auto;color:#100d07;text-decoration:none;font-weight:bold;
+ transition:.35s;box-shadow:0 8px 30px #d8b66a22;
+ animation:goldFlow 5s linear infinite
 }
-.btn:hover{transform:translateY(-4px);box-shadow:0 10px 35px #d5b97844}
-section{padding:75px 7%;scroll-margin-top:70px}
-.section-title{text-align:center;margin-bottom:38px}
-.section-title small{color:var(--gold);letter-spacing:3px}
-.section-title h2{font-size:30px;margin-top:10px}
-.section-title p{color:var(--muted);margin-top:12px}
+.btn:hover{transform:translateY(-5px);box-shadow:0 12px 38px #d8b66a55}
+section{padding:78px 7%;scroll-margin-top:75px}
+.section-title{text-align:center;margin-bottom:40px}
+.section-title small{color:var(--gold);letter-spacing:3px;text-shadow:0 0 12px #d8b66a44}
+.section-title h2{font-size:clamp(24px,4vw,32px);margin-top:11px;color:#fff}
+.section-title p{color:var(--muted);margin-top:12px;line-height:1.8}
 .products{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
- gap:22px
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:23px
 }
 .product{
  position:relative;text-align:center;padding:25px 18px;
- border:1px solid #35383f;border-radius:22px;
- background:linear-gradient(145deg,#1a1d23,#101115);
- transition:.35s;overflow:hidden
+ border:1px solid rgba(216,182,106,.24);border-radius:23px;
+ background:linear-gradient(145deg,rgba(31,27,19,.96),rgba(12,12,12,.98));
+ transition:transform .4s,border-color .4s,box-shadow .4s;overflow:hidden;
+ box-shadow:0 12px 32px #0005
 }
-.product:hover{transform:translateY(-9px);border-color:var(--gold);box-shadow:0 15px 40px #0008}
+.product:before,.offers-box:before,.price-row:before,.contact a:before{
+ content:"";position:absolute;top:-120%;left:-65%;width:45%;height:350%;
+ background:linear-gradient(90deg,transparent,rgba(255,239,190,.13),transparent);
+ transform:rotate(25deg);transition:left .8s;pointer-events:none
+}
+.product:hover:before,.offers-box:hover:before,.price-row:hover:before,.contact a:hover:before{left:130%}
+.product:hover{transform:translateY(-9px);border-color:var(--gold);box-shadow:0 18px 45px #d8b66a20,0 0 22px #d8b66a12}
 .phone{
- height:170px;display:flex;align-items:center;justify-content:center;
- font-size:90px;filter:drop-shadow(0 10px 15px #000)
+ height:180px;display:flex;align-items:center;justify-content:center;
+ font-size:90px;filter:drop-shadow(0 10px 18px #000);animation:floatPhone 4s ease-in-out infinite
 }
-.product img{width:100%;height:170px;object-fit:contain}
-.product h3{color:var(--silver);margin:17px 0 10px;font-size:19px}
-.product p{color:var(--muted);font-size:13px;line-height:1.8;min-height:35px}
-.price{color:var(--gold);font-size:21px;font-weight:bold;margin:17px 0}
+@keyframes floatPhone{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.product img{
+ width:100%;height:180px;object-fit:contain;display:block;
+ filter:drop-shadow(0 12px 18px #0008);transition:transform .5s
+}
+.product:hover img{transform:scale(1.06) translateY(-4px)}
+.product h3{color:var(--gold-light);margin:17px 0 10px;font-size:19px}
+.product p{color:var(--muted);font-size:13px;line-height:1.9;min-height:35px}
+.price{color:var(--gold-light);font-size:21px;font-weight:bold;margin:17px 0;text-shadow:0 0 15px #d8b66a30}
 .offers-box{
- max-width:850px;margin:auto;text-align:center;
- border:1px solid #6d5a36;border-radius:22px;padding:35px;
- background:linear-gradient(135deg,#1d1b17,#101115);
- color:#e7dfcc;line-height:2
+ max-width:850px;margin:auto;text-align:center;position:relative;overflow:hidden;
+ border:1px solid var(--gold-dark);border-radius:23px;padding:38px;
+ background:linear-gradient(135deg,#211b10,#100f0d 65%);
+ color:#eee2c5;line-height:2;box-shadow:0 15px 45px #0007,0 0 25px #d8b66a0c
 }
-.price-list{max-width:850px;margin:auto}
+.price-list{max-width:850px;margin:auto;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .price-row{
- display:flex;justify-content:space-between;gap:15px;
- padding:19px;border-bottom:1px solid #303238;
- background:#111318
+ display:flex;justify-content:space-between;gap:15px;padding:19px 21px;
+ border-bottom:1px solid #30291d;background:linear-gradient(100deg,#15130f,#0d0d0c);
+ position:relative;overflow:hidden;transition:.3s
 }
-.price-row span:last-child{color:var(--gold);font-weight:bold}
-.contact{
- display:flex;justify-content:center;flex-wrap:wrap;gap:14px
-}
+.price-row:last-child{border-bottom:0}
+.price-row:hover{background:#211b10}
+.price-row span:last-child{color:var(--gold-light);font-weight:bold;white-space:nowrap}
+.contact{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
 .contact a{
- padding:14px 22px;border:1px solid #5e543d;
- color:var(--silver);text-decoration:none;border-radius:30px;
- transition:.3s
+ position:relative;overflow:hidden;padding:14px 23px;
+ border:1px solid var(--gold-dark);color:var(--gold-light);
+ background:linear-gradient(145deg,#19160f,#0d0d0d);
+ text-decoration:none;border-radius:30px;transition:.3s
 }
-.contact a:hover{background:var(--gold);color:#111;border-color:var(--gold)}
+.contact a:hover{background:linear-gradient(120deg,#9a7435,#f0d99d);color:#100d07;border-color:var(--gold-light);transform:translateY(-3px)}
 footer{
- text-align:center;padding:30px 15px;
- border-top:1px solid #333;color:#8d9098;
- line-height:2
+ text-align:center;padding:32px 15px;border-top:1px solid var(--line);
+ color:#9c9588;line-height:2;background:#050505
 }
-#status{color:var(--muted);text-align:center;margin-top:15px;font-size:13px}
+footer strong{color:var(--gold-light)}
+#status{color:var(--muted);text-align:center;margin-top:17px;font-size:13px;line-height:1.8}
 @media(max-width:600px){
- header{padding:15px 5%}
- section{padding:55px 5%}
- .hero{min-height:460px}
- .hero p{font-size:15px}
- .section-title h2{font-size:25px}
+ header{padding:15px 5%}.logo{font-size:18px}
+ section{padding:58px 5%}.hero{min-height:500px;padding:85px 18px 70px}
+ .hero .subline{font-size:13px}.section-title h2{font-size:25px}
+ .offers-box{padding:27px 20px}.price-row{padding:17px 14px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
 
 <body>
-
 <header>
- <div class="logo"> <span>IPHONE</span> STORE</div>
+ <div class="logo">🍎 <span>IMAC</span> STORE</div>
  <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
  <nav id="nav">
   <a href="#home">الرئيسية</a>
@@ -143,9 +180,10 @@ footer{
 </header>
 
 <div class="hero" id="home">
- <div class="eyebrow">WELCOME TO OUR STORE</div>
- <h1>الفخامة تبدأ من <span>اختيارك</span></h1>
- <p>اكتشف عالم Apple بأحدث إصدارات iPhone<br>اختار موبايلك واستمتع بتجربة مختلفة</p>
+ <div class="eyebrow">✦ PREMIUM APPLE EXPERIENCE ✦</div>
+ <h1><span>WELCOME TO IMAC STORE 🍎</span></h1>
+ <p class="welcome-ar">أهلاً وسهلاً بكم في IMAC STORE 🍎</p>
+ <p class="subline">اكتشفوا عالم Apple بأحدث إصدارات iPhone<br>اختاروا جهازكم واستمتعوا بتجربة تسوق مختلفة</p>
  <a href="#products" class="btn">اكتشف المنتجات</a>
 </div>
 
@@ -168,9 +206,7 @@ footer{
   <small>SPECIAL OFFERS</small>
   <h2>العروض الحصرية</h2>
  </div>
- <div class="offers-box" id="offersText">
-  ترقبوا أقوى العروض والخصومات على أجهزة iPhone.
- </div>
+ <div class="offers-box" id="offersText">ترقبوا أقوى العروض والخصومات على أجهزة iPhone.</div>
 </section>
 
 <section id="prices">
@@ -193,16 +229,16 @@ footer{
   <p>تابعنا واعرف كل جديد</p>
  </div>
  <div class="contact">
-  <a id="whatsapp" href="#" target="_blank">WhatsApp</a>
-  <a id="tiktok" href="#" target="_blank">TikTok</a>
-  <a id="facebook" href="#" target="_blank">Facebook</a>
-  <a id="instagram" href="#" target="_blank">Instagram</a>
-  <a id="maps" href="#" target="_blank">Google Maps</a>
+  <a id="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  <a id="tiktok" href="#" target="_blank" rel="noopener">TikTok</a>
+  <a id="facebook" href="#" target="_blank" rel="noopener">Facebook</a>
+  <a id="instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+  <a id="maps" href="#" target="_blank" rel="noopener">Google Maps</a>
  </div>
 </section>
 
 <footer>
-  IPHONE STORE<br>
+ <strong>🍎 IMAC STORE</strong><br>
  © 2026 All Rights Reserved
 </footer>
 
@@ -311,6 +347,7 @@ async function loadStore(){
     if(phone.startsWith("0"))phone="2"+phone;
     setLink("whatsapp","https://wa.me/"+phone);
    }else setLink("whatsapp","");
+
    setLink("tiktok",settings.tiktok);
    setLink("facebook",settings.facebook);
    setLink("instagram",settings.instagram);
